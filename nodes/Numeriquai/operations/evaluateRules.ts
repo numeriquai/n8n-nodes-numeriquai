@@ -12,6 +12,7 @@ export async function executeEvaluateRules(this: IExecuteFunctions): Promise<INo
 
 	try {
 		const guidelineId = this.getNodeParameter('guidelineId', 0) as string;
+		const referenceId = this.getNodeParameter('referenceId', 0, '') as string;
 		const errorOnNonExistentVariable = this.getNodeParameter('error_on_non_existent_variable', 0) as boolean;
 		const errorOnIncorrectValueType = this.getNodeParameter('error_on_incorrect_value_type', 0) as boolean;
 		const errorOnNonExistentEnumeration = this.getNodeParameter('error_on_non_existent_enumeration', 0) as boolean;
@@ -35,26 +36,28 @@ export async function executeEvaluateRules(this: IExecuteFunctions): Promise<INo
 			throw new NodeOperationError(this.getNode(), 'API Key is required');
 		}
 
-		// Get current time for reference
 		const now = new Date();
 		const hours = now.getHours().toString().padStart(2, '0');
 		const minutes = now.getMinutes().toString().padStart(2, '0');
-		const timeStamp = `${hours}:${minutes}`;
+		const reference = `Application run N8N guideline ${hours}:${minutes}`;
+		const trimmedReferenceId = referenceId.trim();
 
 		// Prepare request body
 		const requestBody: {
 			reference: string;
 			description: string;
 			guideline_id: string;
+			external_reference_id?: string;
 			inputs: unknown;
 			error_on_non_existent_variable: boolean;
 			error_on_incorrect_value_type: boolean;
 			error_on_non_existent_enumeration: boolean;
 			rule_ids?: string[];
 		} = {
-			reference: `Application run N8N guideline ${timeStamp}`,
+			reference,
 			description: "N8N application run",
 			guideline_id: guidelineId,
+			...(trimmedReferenceId ? { external_reference_id: trimmedReferenceId } : {}),
 			inputs: input,
 			error_on_non_existent_variable: errorOnNonExistentVariable,
 			error_on_incorrect_value_type: errorOnIncorrectValueType,

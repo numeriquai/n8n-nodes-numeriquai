@@ -102,6 +102,19 @@ export class Numeriquai implements INodeType {
 				placeholder: 'Enter guideline ID',
 			},
 			{
+				displayName: 'Reference ID',
+				name: 'referenceId',
+				type: 'string',
+				displayOptions: {
+					show: {
+						operation: ['evaluateRules'],
+					},
+				},
+				default: '',
+				description: 'Identifier for this application run, such as a loan ID. Sent as external_reference_id.',
+				placeholder: 'Eg. Loan ID',
+			},
+			{
 				displayName: 'Rule IDs (Optional)',
 				name: 'ruleIds',
 				type: 'string',
